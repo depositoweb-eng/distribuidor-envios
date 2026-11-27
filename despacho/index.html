@@ -227,6 +227,12 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
 .feed td:first-child{font-family:var(--mono);color:var(--ink-3);font-size:12px;white-space:nowrap}
 .feed .vt{font-family:var(--mono);font-weight:600}
 
+.dsp tr.is-sel td{background:#eef6f0}
+.dsp td{padding-top:11px;padding-bottom:11px}
+.dsp input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand)}
+.show-m{display:none}
+#d-ship:disabled{opacity:.45;cursor:not-allowed}
+#d-ship .n{font-family:var(--mono);background:rgba(255,255,255,.22);padding:0 7px;border-radius:10px;font-size:12px}
 /* ═════════ INFORME (analizador) ═════════ */
 .tabs{display:inline-flex;gap:3px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;flex-wrap:wrap}
 .tabs button{border:0;background:none;padding:7px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink-3)}
@@ -322,7 +328,10 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
   .desp{margin-top:10px!important;gap:12px}
   .res{min-height:0;padding:16px 18px}
   .res .mg{top:12px;right:12px}
-  .feed td:nth-child(5),.feed th:nth-child(5){display:none}
+  .hide-m{display:none}.show-m{display:block}
+  #d-all{display:none}
+  #d-foot{gap:8px}
+  #d-ship{padding:11px 16px}
   .tbl td,.tbl th{padding:8px 9px}
   .kpi .v{font-size:24px}
   .dz2{grid-template-columns:1fr}
@@ -341,7 +350,7 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
   <div class="logo"><div class="mk">NG</div><div><b>Centro de Despacho</b><small>New Garden · Depósito</small></div></div>
   <nav class="navs" id="navs">
     <button data-v="reparto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Reparto<span class="badge" id="nb-reparto">0</span></button>
-    <button data-v="despacho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>Despacho<span class="badge" id="nb-despacho">0</span></button>
+    <button data-v="despacho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Despacho<span class="badge" id="nb-despacho">0</span></button>
     <button data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14l2.5 2.5L16 13"/></svg>Cierre del día</button>
     <button data-v="informe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Informe mensual</button>
   </nav>
@@ -402,66 +411,57 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
   <!-- ═════════ DESPACHO ═════════ -->
   <section class="view" id="v-despacho">
     <div class="top">
-      <div><h1>Despacho</h1><div class="sub" id="desp-sub">Escaneá cada paquete antes de que salga</div></div>
+      <div><h1>Despacho</h1><div class="sub" id="desp-sub">Elegí los pedidos que salen y hacé el shipping en Magento</div></div>
       <div class="grow"></div>
       <button class="btn" id="btn-refresh"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 10a6 6 0 11-1.8-4.3M16 3v3.5h-3.5"/></svg>Actualizar</button>
     </div>
     <div class="wrap">
       <div class="kpis" id="desp-kpis"></div>
-      <div class="desp" style="margin-top:16px">
-        <div>
-          <div class="cam" id="cam">
-            <video id="vid" playsinline muted></video>
-            <div class="frame" id="frame" hidden></div><div class="laser" id="laser" hidden></div>
-            <div class="off" id="cam-off"><div>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
-              <div style="font-weight:600;color:#fff;margin-bottom:4px">Cámara apagada</div>
-              <div style="font-size:13px;margin-bottom:14px">Apuntá al QR de la etiqueta. Lee LightData, Andreani y HOP.</div>
-              <button class="btn btn-primary" id="cam-start">Permitir y activar cámara</button><div id="cam-diag" style="font-size:12.5px;margin-top:12px;color:#fbbf24"></div></div></div>
-            <div class="ctl" id="cam-ctl" hidden><button id="cam-torch" hidden>Linterna</button><button id="cam-stop">Detener</button></div>
-          </div>
-          <form class="manual" id="manual" autocomplete="off">
-            <input id="man-in" placeholder="Lector USB/Bluetooth o número a mano" enterkeyhint="go">
-            <button class="btn btn-dark" type="submit">Cargar</button>
-          </form>
-          <div class="cola" id="cola" hidden></div>
-        </div>
-        <div>
-          <div class="res idle" id="res"><div class="who" style="font-size:22px;font-family:var(--sans);font-weight:700;color:var(--ink-2)">Listo para escanear</div>
-            <div class="where" style="opacity:1">Cada escaneo cuenta el paquete para su logística y, con Magento conectado, hace el envío del pedido.</div></div>
-          <div class="sec-t">Últimos escaneos</div>
-          <div class="card scroll" style="max-height:420px"><table class="tbl feed"><thead><tr><th>Hora</th><th>Logística</th><th>Pedido</th><th>Magento</th><th></th></tr></thead><tbody id="feed"></tbody></table></div>
-        </div>
+      <div class="legend" id="d-chips" style="margin-top:16px"></div>
+      <div class="filters">
+        <div class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
+          <input id="d-q" placeholder="Buscar venta, nombre o localidad" autocomplete="off"></div>
+        <select class="sel" id="d-ver"><option value="pend">Pendientes</option><option value="desp">Despachados hoy</option><option value="todos">Todos</option></select>
+        <button class="chip" id="d-ant" aria-pressed="false">Incluir días anteriores</button>
       </div>
+      <div class="warnbox" id="d-nota" hidden></div>
+      <div class="card" id="d-stage"></div>
+    </div>
+    <div class="foot" id="d-foot">
+      <span class="sub" id="d-seln">Nada seleccionado</span>
+      <button class="btn" id="d-all">Seleccionar todos los visibles</button>
+      <button class="btn btn-ghost" id="d-none" hidden>Limpiar</button>
+      <span style="margin-left:auto"></span>
+      <button class="btn btn-primary" id="d-ship" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6h10v8H2zM12 9h3.5l2.5 2.5V14h-6zM5 16.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM15 16.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>Hacer shipping <span class="n" id="d-shipn">0</span></button>
     </div>
   </section>
 
   <!-- ═════════ CIERRE DEL DÍA ═════════ -->
   <section class="view" id="v-hoy">
     <div class="top">
-      <div><h1>Cierre del día</h1><div class="sub">Qué salió con cada logística y qué quedó sin escanear</div></div>
+      <div><h1>Cierre del día</h1><div class="sub">Qué salió con cada logística y qué quedó sin despachar</div></div>
       <div class="grow"></div>
       <input type="date" class="sel" id="hoy-fecha">
       <button class="btn" id="hoy-xls"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M3 13v3a1 1 0 001 1h12a1 1 0 001-1v-3"/></svg>Excel del día</button>
     </div>
     <div class="wrap">
       <div class="kpis" id="hoy-kpis"></div>
-      <div class="sec-t">Asignados que todavía no se escanearon</div>
-      <div class="card scroll" style="max-height:340px"><table class="tbl"><thead><tr><th>Venta</th><th>Chofer</th><th>Destinatario</th><th>CP</th><th>Localidad</th></tr></thead><tbody id="hoy-falta"></tbody></table></div>
-      <div class="sec-t">Escaneos del día</div>
-      <div class="card scroll"><table class="tbl"><thead><tr><th>Hora</th><th>Logística</th><th>Venta</th><th>Tracking</th><th>Bulto</th><th>Magento</th><th>Detalle</th><th>Equipo</th><th></th></tr></thead><tbody id="hoy-lista"></tbody></table></div>
+      <div class="sec-t">Pendientes que todavía no se despacharon</div>
+      <div class="card scroll" style="max-height:340px"><table class="tbl"><thead><tr><th>Venta</th><th>Logística</th><th>Destinatario</th><th>CP</th><th>Localidad</th></tr></thead><tbody id="hoy-falta"></tbody></table></div>
+      <div class="sec-t">Despachos del día</div>
+      <div class="card scroll"><table class="tbl"><thead><tr><th>Hora</th><th>Logística</th><th>Venta</th><th>Tracking</th><th>Magento</th><th>Detalle</th><th>Equipo</th><th></th></tr></thead><tbody id="hoy-lista"></tbody></table></div>
     </div>
   </section>
 
   <!-- ═════════ INFORME MENSUAL ═════════ -->
   <section class="view" id="v-informe">
     <div class="top">
-      <div><h1>Informe mensual</h1><div class="sub">Pedidos por logística: lo escaneado en el depósito y el cruce Presea + Magento</div></div>
+      <div><h1>Informe mensual</h1><div class="sub">Pedidos por logística: lo despachado desde esta app y el cruce Presea + Magento</div></div>
       <div class="grow"></div>
       <input type="month" class="sel" id="inf-mes">
     </div>
     <div class="wrap">
-      <div class="sec-t" style="margin-top:4px">Escaneado en el depósito <span class="tag t-ok" style="margin-left:6px;text-transform:none;letter-spacing:0">dato exacto</span></div>
+      <div class="sec-t" style="margin-top:4px">Despachado desde la app <span class="tag t-ok" style="margin-left:6px;text-transform:none;letter-spacing:0">dato exacto</span></div>
       <div class="kpis" id="inf-kpis"></div>
       <div class="card scroll" style="margin-top:12px;max-height:320px"><table class="tbl" id="inf-dias"></table></div>
 
@@ -475,7 +475,7 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
       <div id="an-res" hidden>
         <div class="warnbox" id="an-warn" hidden></div>
         <div class="kpis" id="an-cards" style="margin-top:14px"></div>
-        <div class="sec-t">Escaneado vs. cruce del mes</div>
+        <div class="sec-t">Despachado vs. cruce del mes</div>
         <div class="card"><table class="tbl cmp" id="an-cmp"></table></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px">
           <div class="tabs" id="an-tabs">
@@ -501,7 +501,7 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
 <!-- navegación en celular -->
 <nav class="mnav" id="mnav">
   <button data-v="reparto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Reparto</button>
-  <button data-v="despacho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>Escanear</button>
+  <button data-v="despacho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Despacho</button>
   <button data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14l2.5 2.5L16 13"/></svg>Cierre</button>
   <button data-v="informe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Informe</button>
   <button data-v="cfg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
@@ -714,8 +714,7 @@ function ir(v){
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   $$('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
   store.set('vista',v);
-  if(v!=='despacho') camStop();
-  if(v==='despacho'){refrescarDespacho();diagnosticarCamara();setTimeout(()=>{if(!camOn&&matchMedia('(min-width:901px)').matches)$('#man-in').focus()},100)}
+  if(v==='despacho') refrescarDespacho(false);
   if(v==='reparto') render();
   if(v==='hoy') renderHoy(true);
   if(v==='informe') cargarMes();
@@ -884,7 +883,7 @@ function renderHead(){
     :'Sin archivo cargado';
   const escH=S.rows.filter(r=>r.k==='hugo'&&r.z!=='RETIRO'&&escDeVenta(r.t)).length;
   const escR=S.rows.filter(r=>r.k==='rueddo'&&r.z!=='RETIRO'&&escDeVenta(r.t)).length;
-  const bar=(a,b)=>`<div class="bar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div><div class="d">${a} de ${b} escaneados</div>`;
+  const bar=(a,b)=>`<div class="bar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div><div class="d">${a} de ${b} despachados</div>`;
   $('#rep-kpis').innerHTML=tot?[
     kpi('c-total','Envíos',tot),
     kpi('c-hugo','Hugo',c.hugo,bar(escH,c.hugo)),
@@ -902,7 +901,7 @@ function renderHead(){
   const nEsc=S.rows.filter(r=>escDeVenta(r.t)).length;
   const L=[['todos','all','Todos',tot],['hugo','hugo','Hugo',c.hugo],['rueddo','rueddo','Rueddo',c.rueddo],
     ['none','none','Sin asignar',c.none],['retiro','retiro','Retiro en local',c.retiro],['stop','stop','No enviar',c.stop],
-    ['proc','done','Excel descargado',c.proc],['esc','done','Escaneados',nEsc]];
+    ['proc','done','Excel descargado',c.proc],['esc','done','Despachados',nEsc]];
   const nMan=S.rows.filter(r=>r.k!==r.base).length;
   if(nMan) L.push(['man','man','Cambiados a mano',nMan]);
   $('#legend').innerHTML=tot?L.map(([k,sw,lab,n])=>`<button data-f="${k}" aria-pressed="${S.filter===k}"><i class="sw ${sw}"></i>${lab}<span class="n">${n}</span></button>`).join(''):'';
@@ -947,7 +946,7 @@ function renderBody(){
       <td>${r.k!==r.base?'<span class="man" title="Cambiado a mano"></span>':''}${seg(r)}</td>
       <td>${r.z==='RETIRO'?(r.imp?'<span class="tag t-ok">Etiqueta lista</span>':'<span class="tag t-mute">Sin etiqueta</span>'):
         r.proc?'<span class="tag t-ok">Excel descargado</span>':r.dup?'<span class="tag t-warn">Repetido</span>':'<span class="tag t-mute">Nuevo</span>'}
-        ${e?`<div class="scanmark"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg>Escaneado ${esc(e.hora.slice(0,5))}</div>`:''}
+        ${e?`<div class="scanmark"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg>Despachado ${esc(e.hora.slice(0,5))}</div>`:''}
         ${r.z!=='RETIRO'?`<span class="btn-row"><label class="bultos-ctl" title="Cantidad de cajas / etiquetas">Bultos <input type="number" min="1" max="20" value="${r.bultos}" data-bultos="${r.i}"></label>
           ${r.proc?`<button class="btn-mini" data-rev="${r.i}">Revertir</button>`:''}
           ${(r.k==='hugo'||r.k==='rueddo')?`<button class="btn-mini" data-dl="${r.i}">Sacar</button>`:''}</span>`:''}</td>
@@ -1245,49 +1244,25 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault();if(VISTA==='reparto'&&e.dataTransfer.files[0])leer(e.dataTransfer.files[0])});
 /* ═════════════════════════════════════════════════════════════
-   DESPACHO — escaneo de etiquetas
+   DESPACHO — lista de pedidos para hacer el shipping
+   · Hugo / Rueddo: salen del CSV de LightData (reparto cargado)
+   · Andreani / HOP: los trae el backend desde Magento (pedidos en
+     "Preparando" con envío Andreani o HOP)
+   Se tildan los que salen y «Hacer shipping» los envía en Magento.
    ═════════════════════════════════════════════════════════════ */
-/* Qué trae cada etiqueta (verificado con etiquetas reales):
-   · LightData (Hugo/Rueddo): QR {"local":1,"did":"74689","cliente":2,"empresa":287,"eid":"204836"}  → eid = n° de venta
-   · Andreani: QR {"numeroDeEnvio":"360003274095280",…}  y código de barras 360003274095280
-   · HOP:      QR y código de barras 399999936468907
-   Los lectores USB/Bluetooth con teclado en español a veces cambian las comillas por otros
-   signos: por eso se busca "eid" o "numeroDeEnvio" seguido de dígitos, sin depender del JSON. */
-function parseEtiqueta(raw){
-  const s=String(raw||'').trim(); if(!s) return null;
-  let m=s.match(/eid\W{0,8}(\d{3,})/i);
-  if(m) return {log:'lightdata',venta:trkKey(m[1]),did:(s.match(/did\W{0,8}(\d+)/i)||[])[1]||''};
-  m=s.match(/numeroDeEnvio\W{0,8}(\d{8,})/i);
-  if(m) return {log:'andreani',tracking:m[1]};
-  const d=s.replace(/[\s-]/g,'');
-  if(/^3999\d{11}$/.test(d)) return {log:'hop',tracking:d};
-  if(/^36\d{13}$/.test(d)) return {log:'andreani',tracking:d};
-  m=s.match(/newgarden\W*0*(\d{4,})/i);
-  if(m) return {log:'venta',venta:trkKey(m[1])};
-  if(/^\d{3,10}$/.test(d)) return {log:'venta',venta:trkKey(d)};
-  return null;
-}
-
-let ESC=store.get('esc',[]).filter(e=>e.fecha===hoy());   // escaneos de hoy (server + pendientes locales)
+let ESC=store.get('esc',[]).filter(e=>e.fecha===hoy());   // despachos de hoy (vienen del Sheet)
+let MG_PEND=store.get('mgpend',[]);                        // pendientes de Andreani/HOP en Magento
+let MG_PEND_OK=null;
+let MG_INFO=store.get('mginfo',{});                       // venta → datos del cliente (para mostrar lo ya despachado)                                       // null = todavía no se consultó · false = Magento sin conectar
 const guardarEsc=()=>store.set('esc',ESC.filter(e=>e.fecha===hoy()));
-const claveEsc=e=>e.logistica==='lightdata'?'LD:'+trkKey(e.venta):e.logistica.toUpperCase().slice(0,3)+':'+e.tracking;
 const vivos=()=>ESC.filter(e=>String(e.anulado)!=='1');
-function escDeVenta(t){const k=trkKey(t);return vivos().find(e=>e.logistica==='lightdata'&&trkKey(e.venta)===k)}
+function escDeVenta(t){const k=trkKey(t);return vivos().find(e=>trkKey(e.venta)===k)}
 const esPrimerBulto=e=>!e.bulto||/^1\//.test(e.bulto);
 
-/* Con quién va un pedido: lo cargado en este equipo manda; si no, lo que dice el Sheet */
-function infoVenta(v){
-  const k=trkKey(v);
-  const r=S.rows.find(x=>trkKey(x.t)===k);
-  if(r) return {asignacion:r.z==='RETIRO'?'retiro':(r.k||''),destinatario:r.d,cp:r.cp,localidad:r.loc,bultos:r.bultos||1,row:r};
-  const sh=SHEET_ESTADO[k];
-  if(sh) return {asignacion:sh.asignacion||'',destinatario:sh.destinatario,cp:sh.cp,localidad:sh.localidad,bultos:sh.bultos||1};
-  return null;
-}
 function asignadosDe(fecha){
   const m={};
   Object.entries(SHEET_ESTADO).forEach(([k,v])=>{if(v.jornada===fecha)m[k]={...v}});
-  if(fecha===hoy()) S.rows.forEach(r=>{m[trkKey(r.t)]={asignacion:r.z==='RETIRO'?'retiro':(r.k||''),destinatario:r.d,cp:r.cp,localidad:r.loc}});
+  if(fecha===hoy()) S.rows.forEach(r=>{m[trkKey(r.t)]={asignacion:r.z==='RETIRO'?'retiro':(r.k||''),destinatario:r.d,cp:r.cp,localidad:r.loc,jornada:hoy()}});
   return m;
 }
 function conteo(lista){
@@ -1298,321 +1273,196 @@ function conteo(lista){
   });
   return c;
 }
-
-/* ── sonido y vibración ── */
-let AC=null;
-function beep(tipo){
-  try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    const tonos=tipo==='ok'?[[880,.07],[1320,.09]]:tipo==='warn'?[[520,.12],[520,.12]]:[[220,.3]];
-    let t=AC.currentTime;
-    tonos.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';
-      g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d+.04});
-  }catch(e){}
-  if(navigator.vibrate) navigator.vibrate(tipo==='ok'?60:tipo==='warn'?[80,60,80]:[250]);
-  const c=$('#cam'); c.classList.remove('flash-ok','flash-err'); void c.offsetWidth; c.classList.add(tipo==='ok'?'flash-ok':'flash-err');
-}
-
-/* ── tarjeta de resultado ── */
-const MG_TXT={pendiente:['t-warn','Enviando…'],sin_conexion:['t-warn','En cola'],enviado:['t-ok','Enviado en Magento'],
-  confirmado:['t-ok','Confirmado en Magento'],ya_enviado:['t-mute','Ya tenía envío'],prueba:['t-info','Prueba OK'],
-  sin_magento:['t-mute','Solo conteo'],no_encontrado:['t-err','No está en Magento'],error:['t-err','Error de Magento']};
+const MG_TXT={pendiente:['t-warn','Enviando…'],enviado:['t-ok','Shipping hecho'],confirmado:['t-ok','Confirmado en Magento'],
+  ya_enviado:['t-mute','Ya tenía envío'],prueba:['t-info','Prueba OK'],sin_magento:['t-mute','Sin Magento (solo contado)'],
+  no_encontrado:['t-err','No está en Magento'],error:['t-err','Error de Magento']};
 const mgTag=e=>{const [c,t]=MG_TXT[e.magento]||['t-mute',e.magento||'—'];
   return `<span class="tag ${c}" title="${esc(e.detalle||'')}">${e.magento==='pendiente'?'<span class="spin"></span>':''}${t}</span>`};
-let RES_ID=null;
-function resOk(e,info){
-  RES_ID=e.id;
-  const k=e.logistica==='lightdata'?e.chofer:e.logistica;
-  const pedido=e.venta?`Venta ${esc(e.venta)}`:`Envío ${esc(e.tracking)}`;
-  const [c,t]=MG_TXT[e.magento]||['','—'];
-  $('#res').className='res '+k;
-  $('#res').innerHTML=`<div class="mg">${e.magento==='pendiente'||e.magento==='sin_conexion'?'<span class="spin"></span>':''}${esc(t)}</div>
-    <div class="who">${esc((LOGS[k]||k||'').toUpperCase())}</div>
-    <div class="what">${pedido}${e.bulto&&e.bulto!=='1/1'?`<span class="bul">bulto ${esc(e.bulto)}</span>`:''}</div>
-    <div class="where">${info?esc([info.destinatario,info.localidad,info.cp?'CP '+info.cp:''].filter(Boolean).join(' · ')):esc(e.detalle||'')}</div>
-    ${e.detalle&&info?`<div class="where" style="margin-top:8px;font-size:12px">${esc(e.detalle)}</div>`:''}`;
+
+/* ── armado de la lista ── */
+const D={log:'todos',ver:'pend',q:'',ant:false,sel:new Set()};
+const ENVIANDO=new Set();
+const kOf=it=>it.logistica==='lightdata'?it.chofer:it.logistica;
+function despachoDe(it){
+  const k=trkKey(it.venta);
+  return vivos().find(e=>trkKey(e.venta)===k&&(it.logistica==='lightdata'?e.logistica==='lightdata':e.logistica!=='lightdata'));
 }
-function resAviso(tipo,titulo,texto,acciones=[]){
-  RES_ID=null;
-  $('#res').className='res '+tipo;
-  $('#res').innerHTML=`<div class="who" style="font-size:28px">${esc(titulo)}</div><div class="what">${texto}</div>
-    ${acciones.length?`<div class="res-acts">${acciones.map((a,i)=>`<button class="${a.cls||''}" data-ra="${i}">${esc(a.t)}</button>`).join('')}</div>`:''}`;
-  $$('#res [data-ra]').forEach(b=>b.onclick=()=>{acciones[+b.dataset.ra].fn();});
+function itemsDespacho(){
+  const m=new Map();
+  const add=it=>{it.key=(it.logistica==='lightdata'?'LD':it.logistica)+':'+it.venta; if(!m.has(it.key)) m.set(it.key,it)};
+  // LightData: reparto de hoy (y de días anteriores si se pide)
+  const vistos={};
+  Object.entries(SHEET_ESTADO).forEach(([k,v])=>{if(v.jornada===hoy()||D.ant)vistos[k]=v});
+  S.rows.forEach(r=>{vistos[trkKey(r.t)]={asignacion:r.z==='RETIRO'?'retiro':(r.k||''),destinatario:r.d,cp:r.cp,localidad:r.loc,jornada:hoy()}});
+  Object.entries(vistos).forEach(([k,v])=>{
+    if(v.asignacion==='hugo'||v.asignacion==='rueddo')
+      add({logistica:'lightdata',chofer:v.asignacion,venta:k,destinatario:v.destinatario||'',localidad:v.localidad||'',cp:v.cp||'',jornada:v.jornada||''});
+  });
+  // Andreani / HOP desde Magento
+  MG_PEND.forEach(p=>add({logistica:p.logistica,chofer:'',venta:trkKey(p.venta),destinatario:p.destinatario||'',localidad:p.localidad||'',cp:p.cp||'',jornada:''}));
+  // lo despachado hoy aunque ya no figure como pendiente (ej.: Andreani ya pasó a Enviado)
+  vivos().forEach(e=>{
+    const info=e.logistica==='lightdata'?(vistos[trkKey(e.venta)]||SHEET_ESTADO[trkKey(e.venta)]||{}):(MG_INFO[trkKey(e.venta)]||{});
+    add({logistica:e.logistica,chofer:e.chofer||'',venta:trkKey(e.venta),destinatario:info.destinatario||'',localidad:info.localidad||'',cp:info.cp||'',jornada:''});
+  });
+  const out=[...m.values()];
+  out.forEach(it=>it.desp=despachoDe(it));
+  return out;
+}
+function visiblesDespacho(items){
+  const q=D.q.toLowerCase();
+  return items.filter(it=>{
+    if(D.log!=='todos'&&kOf(it)!==D.log) return false;
+    if(D.ver==='pend'&&it.desp) return false;
+    if(D.ver==='desp'&&!it.desp) return false;
+    if(q&&!(it.venta+' '+it.destinatario+' '+it.localidad+' '+it.cp).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b)=>(!!a.desp-!!b.desp)||['hugo','rueddo','andreani','hop'].indexOf(kOf(a))-['hugo','rueddo','andreani','hop'].indexOf(kOf(b))||a.venta.localeCompare(b.venta));
 }
 
-/* ── procesar un código leído ── */
-let ultimo={txt:'',t:0}, ultimoOk={txt:'',t:0}, enfriando=0;
-function procesarCodigo(raw,deCamara){
-  const ahora=Date.now();
-  if(deCamara){
-    if(ahora<enfriando) return;
-    if(raw===ultimo.txt&&ahora-ultimo.t<3500) return;
-    // la misma etiqueta sigue frente a la cámara después de registrarla: no molestar con "ya escaneado"
-    if(raw===ultimoOk.txt&&ahora-ultimoOk.t<20000) return;
-  }
-  ultimo={txt:raw,t:ahora}; enfriando=ahora+1200;
-  const p=parseEtiqueta(raw);
-  if(!p){beep('err');resAviso('err','No reconozco esta etiqueta',`Leí: <span class="mono">${esc(String(raw).slice(0,80))}</span>`);return}
-  if(p.log==='andreani'||p.log==='hop'){registrar({logistica:p.log,tracking:p.tracking,codigo:raw});return}
-  // LightData (QR) o un número de venta escrito a mano
-  const info=infoVenta(p.venta);
-  const elegir=(motivo,tit)=>{beep('warn');resAviso('warn',tit,motivo,[
-    {t:'Va con Hugo',cls:'h',fn:()=>asignarYRegistrar(p,info,'hugo',raw)},
-    {t:'Va con Rueddo',cls:'r',fn:()=>asignarYRegistrar(p,info,'rueddo',raw)},
-    ...(p.log==='venta'?[{t:'Es Andreani / HOP',fn:()=>pedirTrackingDe(p.venta)}]:[]),
-    {t:'Cancelar',fn:()=>resAviso('idle','Listo para escanear','')}])};
-  if(!info) return elegir(`La venta <b class="mono">${esc(p.venta)}</b> no está en el reparto cargado. ¿Con quién sale?`,'No está en el reparto');
-  if(info.asignacion==='retiro') return elegir(`<b>${esc(info.destinatario||'')}</b> · venta ${esc(p.venta)} es <b>retiro en el local</b>. No debería salir.`,'Es retiro en local');
-  if(info.asignacion==='stop') return elegir(`Venta ${esc(p.venta)} está marcada <b>NO ENVIAR</b> en el reparto.`,'Marcado no enviar');
-  if(info.asignacion!=='hugo'&&info.asignacion!=='rueddo') return elegir(`Venta ${esc(p.venta)} no tiene chofer asignado (revisá el CP: ${esc(info.cp||'vacío')}).`,'Sin asignar');
-  registrar({logistica:'lightdata',venta:p.venta,chofer:info.asignacion,codigo:raw,bultos:info.bultos},info);
-}
-function asignarYRegistrar(p,info,chofer,raw){
-  // queda asignado también en el reparto, para que el conteo cierre
-  if(info&&info.row){info.row.k=chofer;guardar([info.row]);render()}
-  else{const it={tracking:p.venta,asignacion:chofer,jornada:hoy()};sheetUpsert([it]);SHEET_ESTADO[p.venta]={...(SHEET_ESTADO[p.venta]||{}),...it}}
-  registrar({logistica:'lightdata',venta:p.venta,chofer,codigo:raw,bultos:info?info.bultos:1,forzar:false},info);
-}
-function pedirTrackingDe(venta){
-  modal('¿Andreani o HOP?','Escaneá el código de barras de la etiqueta. Si no lee, escribí el número de envío.',
-    `<div class="field"><label>Número de envío</label><input id="e-trk" inputmode="numeric" placeholder="360003… o 3999…"></div>`,
-    'Registrar',()=>{const p=parseEtiqueta($('#e-trk').value);if(!p||(p.log!=='andreani'&&p.log!=='hop')){toast('Ese número no es de Andreani ni de HOP');return false}
-      registrar({logistica:p.log,tracking:p.tracking,venta,codigo:$('#e-trk').value})});
-}
-
-/* Alta de un escaneo: se muestra al instante y se manda al backend por la cola */
-function registrar(d,info){
-  const e={id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fecha:hoy(),hora:horaAhora(),
-    logistica:d.logistica,codigo:d.codigo||'',venta:d.venta||'',tracking:d.tracking||'',chofer:d.chofer||'',
-    bulto:'',bultos:d.bultos||1,magento:conectado()?'pendiente':'sin_conexion',detalle:'',dispositivo:CFG.equipo||'',anulado:'',_pend:true};
-  // duplicado local (sin esperar al servidor)
-  const prev=vivos().filter(x=>claveEsc(x)===claveEsc(e));
-  if(prev.length>=e.bultos&&!d.forzar){
-    beep('warn');
-    const x=prev[prev.length-1];
-    resAviso('warn','Ya escaneado',`${e.venta?'Venta '+esc(e.venta):'Envío '+esc(e.tracking)} se escaneó a las <b>${esc(x.hora.slice(0,5))}</b>${x.dispositivo?' en '+esc(x.dispositivo):''}. No se cuenta dos veces.`);
-    return;
-  }
-  e.bulto=(prev.length+1)+'/'+e.bultos;
-  ESC.push(e); guardarEsc(); beep('ok'); resOk(e,info); pintarDespacho();
-  ultimoOk={txt:d.codigo||'',t:Date.now()};
-  enviarCola();
-}
-let enviando=false;
-async function enviarCola(){
-  if(enviando||!conectado()) {pintarCola();return}
-  enviando=true;
-  try{
-    for(const e of ESC.filter(x=>x._pend)){
-      const j=await api('scan',{logistica:e.logistica,venta:e.venta,tracking:e.tracking,codigo:e.codigo,chofer:e.chofer,
-        dispositivo:e.dispositivo,bultos:e.bultos});
-      if(!j.ok){
-        if(j.error==='red'){e.magento='sin_conexion';if(RES_ID===e.id)resOk(e,infoVenta(e.venta));break}  // sin internet: se reintenta solo
-        if(j.error==='clave'){e.magento='sin_conexion';break}
-        e._pend=false;e.magento='error';e.detalle=j.error||'Error';
-        if(RES_ID===e.id){beep('err');resOk(e,infoVenta(e.venta))}
-      }else if(j.estado==='duplicado'){
-        ESC=ESC.filter(x=>x!==e);
-        if(RES_ID===e.id){beep('warn');resAviso('warn','Ya escaneado',esc(j.mensaje||'Este paquete ya estaba registrado.'))}
-        continue;
-      }else if(j.estado==='necesita_venta'){
-        ESC=ESC.filter(x=>x!==e);
-        if(RES_ID===e.id) pedirVenta(e,j.mensaje);
-        continue;
-      }else{
-        const idLocal=e.id;
-        e._pend=false; e.id=j.id||e.id; e.magento=j.magento; e.detalle=j.mensaje||''; e.bulto=j.bulto||e.bulto;
-        if(j.venta&&!e.venta) e.venta=j.venta;
-        if(RES_ID===idLocal){
-          resOk(e,e.logistica==='lightdata'?infoVenta(e.venta):null);
-          if(['error','no_encontrado'].includes(e.magento)) beep('err');
-        }
-      }
-      guardarEsc(); pintarDespacho();
-    }
-  }finally{enviando=false;guardarEsc();pintarDespacho();}
-}
-function pedirVenta(e,msg){
-  beep('warn');
-  resAviso('warn','Falta el número de venta',esc(msg||''),[{t:'Cargar número de venta',fn:()=>abrir()},{t:'Cancelar',fn:()=>resAviso('idle','Listo para escanear','')}]);
-  const abrir=()=>modal('Número de venta',`Envío ${e.tracking} (${LOGS[e.logistica]}). Está impreso en la etiqueta, ej: NewGarden-000205022.`,
-    `<div class="field"><label>Venta</label><input id="e-venta" inputmode="numeric" placeholder="205022"></div>`,
-    'Registrar',()=>{const v=trkKey(String($('#e-venta').value).replace(/\D/g,''));if(!v){toast('Escribí el número');return false}
-      registrar({logistica:e.logistica,tracking:e.tracking,venta:v,codigo:e.codigo})});
-  abrir();
-}
-function pintarCola(){
-  const n=ESC.filter(x=>x._pend).length;
-  $('#cola').hidden=!n;
-  $('#cola').textContent=conectado()?`${n} escaneo${n===1?'':'s'} esperando conexión. Se mandan solos cuando vuelve internet.`
-    :`${n} escaneo${n===1?'':'s'} guardado${n===1?'':'s'} solo en este equipo. Conectá el Sheet en Configuración para que cuenten.`;
-}
-
-/* ── pantalla ── */
-function renderDespachoKpis(){
-  const asg=asignadosDe(hoy()), c=conteo(ESC);
-  const nA=k=>Object.values(asg).filter(v=>v.asignacion===k).length;
-  const bar=(a,b)=>`<div class="bar"><i style="width:${b?Math.min(100,Math.round(a/b*100)):0}%"></i></div><div class="d">${b?`faltan ${Math.max(0,b-a)}`:'sin reparto cargado'}</div>`;
-  $('#desp-kpis').innerHTML=[
-    kpi('c-hugo','Hugo',`${c.hugo}<small> / ${nA('hugo')}</small>`,bar(c.hugo,nA('hugo'))),
-    kpi('c-rueddo','Rueddo',`${c.rueddo}<small> / ${nA('rueddo')}</small>`,bar(c.rueddo,nA('rueddo'))),
-    kpi('c-andreani','Andreani',c.andreani),
-    kpi('c-hop','HOP',c.hop),
-    kpi('c-total','Total',c.total),
-  ].join('');
-  $('#nb-despacho').textContent=c.total;
+function renderDespachoKpis(items){
+  items=items||itemsDespacho();
+  const tot=k=>items.filter(i=>kOf(i)===k).length, hechos=k=>items.filter(i=>kOf(i)===k&&i.desp).length;
+  const card=(k)=>{const t=tot(k),h=hechos(k);
+    return kpi('c-'+k,LOGS[k],`${h}<small> / ${t}</small>`,`<div class="bar"><i style="width:${t?Math.round(h/t*100):0}%"></i></div><div class="d">${t?(t-h?`faltan ${t-h}`:'todo despachado'):'sin pedidos'}</div>`)};
+  const c=conteo(ESC);
+  $('#desp-kpis').innerHTML=card('hugo')+card('rueddo')+card('andreani')+card('hop')+kpi('c-total','Total despachado hoy',c.total);
+  $('#nb-despacho').textContent=items.filter(i=>!i.desp).length;
 }
 function pintarDespacho(){
-  renderDespachoKpis(); pintarCola();
-  const l=[...ESC].sort((a,b)=>b.hora.localeCompare(a.hora)).slice(0,30);
-  $('#feed').innerHTML=l.length?l.map(e=>{
-    const k=e.logistica==='lightdata'?(e.chofer||'none'):e.logistica, an=String(e.anulado)==='1';
-    return `<tr style="${an?'opacity:.45;text-decoration:line-through':''}"><td>${esc(e.hora.slice(0,5))}</td>
-      <td><span class="lg lg-${k}">${esc(LOGS[k]||k)}</span></td>
-      <td><span class="vt">${esc(e.venta||e.tracking)}</span>${e.bulto&&e.bulto!=='1/1'?` <span class="sub">${esc(e.bulto)}</span>`:''}</td>
-      <td>${mgTag(e)}</td><td>${an?'':`<button class="btn-mini" data-anular="${esc(e.id)}" title="Anular este escaneo">Anular</button>`}</td></tr>`}).join('')
-    :`<tr><td colspan="5" class="empty" style="padding:28px">Todavía no se escaneó nada hoy</td></tr>`;
+  const items=itemsDespacho();
+  renderDespachoKpis(items);
+  // chips por logística (pendientes)
+  const pend=k=>items.filter(i=>!i.desp&&(k==='todos'||kOf(i)===k)).length;
+  $('#d-chips').innerHTML=[['todos','all','Todos'],['hugo','hugo','Hugo'],['rueddo','rueddo','Rueddo'],['andreani','andreani','Andreani'],['hop','hop','HOP']]
+    .map(([k,sw,l])=>`<button data-dl="${k}" aria-pressed="${D.log===k}"><i class="sw ${sw}" style="${sw==='andreani'?'background:var(--andreani)':sw==='hop'?'background:var(--hop)':''}"></i>${l}<span class="n">${pend(k)}</span></button>`).join('');
+  // avisos
+  const notas=[];
+  if(!conectado()) notas.push('La app no está conectada al Sheet: para hacer el shipping conectala en Configuración.');
+  else if(MG_PEND_OK===false) notas.push('Magento no está conectado en el Apps Script: Andreani y HOP no aparecen y el shipping solo se cuenta.');
+  if(!items.some(i=>i.logistica==='lightdata')) notas.push('No hay reparto de Hugo/Rueddo para hoy: cargá el CSV de LightData en Reparto.');
+  $('#d-nota').hidden=!notas.length; $('#d-nota').innerHTML=notas.map(esc).join('<br>');
+  // tabla
+  const v=visiblesDespacho(items);
+  [...D.sel].forEach(k=>{const it=items.find(i=>i.key===k);if(!it||it.desp)D.sel.delete(k)});
+  const st=$('#d-stage');
+  if(!v.length){
+    st.innerHTML=`<div class="empty"><h2>${D.ver==='pend'?'No hay pedidos pendientes':'No hay pedidos para mostrar'}</h2><p>${D.ver==='pend'&&items.length?'Todo lo de este filtro ya está despachado 👌':'Probá con otro filtro.'}</p></div>`;
+  }else{
+    st.innerHTML=`<div class="scroll" style="max-height:none"><table class="tbl dsp"><thead><tr>
+      <th style="width:34px"><input type="checkbox" id="d-chkall" aria-label="Seleccionar todos"></th><th>Logística</th><th>Venta</th><th>Destinatario</th><th class="hide-m">Localidad</th><th class="hide-m">Estado</th></tr></thead>
+      <tbody>${v.map(it=>{const k=kOf(it),e=it.desp,env=ENVIANDO.has(it.key);
+        const estado=env?'<span class="tag t-warn"><span class="spin"></span>Enviando…</span>'
+          :e?`<span class="sub mono">${esc(e.hora.slice(0,5))}</span> ${mgTag(e)} <button class="btn-mini" data-anular="${esc(e.id)}">Anular</button>`
+          :'<span class="tag t-mute">Pendiente</span>';
+        return `<tr data-dk="${esc(it.key)}" class="${D.sel.has(it.key)?'is-sel':''}" style="${e?'':'cursor:pointer'}">
+        <td>${e||env?'':`<input type="checkbox" data-dsel="${esc(it.key)}" ${D.sel.has(it.key)?'checked':''}>`}</td>
+        <td><span class="lg lg-${k}">${esc(LOGS[k]||k)}</span>${it.jornada&&it.jornada!==hoy()?`<div class="sub" style="margin-top:3px">del ${esc(it.jornada.slice(0,5))}</div>`:''}</td>
+        <td class="mono" style="font-weight:600">${esc(it.venta)}</td>
+        <td><b style="font-weight:600">${esc(it.destinatario)}</b><div class="sub show-m">${esc([it.localidad,it.cp].filter(Boolean).join(' · '))}</div>${e||env?`<div class="show-m" style="margin-top:5px">${estado}</div>`:''}</td>
+        <td class="hide-m">${esc(it.localidad)}${it.cp?` <span class="mono sub">${esc(it.cp)}</span>`:''}</td>
+        <td class="hide-m">${estado}</td></tr>`}).join('')}</tbody></table></div>`;
+    const selV=v.filter(i=>!i.desp&&!ENVIANDO.has(i.key)), n=selV.filter(i=>D.sel.has(i.key)).length, all=$('#d-chkall');
+    all.checked=selV.length>0&&n===selV.length; all.indeterminate=n>0&&n<selV.length;
+  }
+  pintarSeleccion(items);
   if(VISTA==='hoy'&&$('#hoy-fecha').value===addIso(hoy())) renderHoy(false);
   if(VISTA==='reparto') renderHead();
 }
-async function refrescarDespacho(){
+function pintarSeleccion(items){
+  items=items||itemsDespacho();
+  const sel=items.filter(i=>D.sel.has(i.key)), n=sel.length;
+  const por=['hugo','rueddo','andreani','hop'].map(k=>[k,sel.filter(i=>kOf(i)===k).length]).filter(([,c])=>c);
+  $('#d-seln').innerHTML=n?`<b style="color:var(--ink)">${n} seleccionado${n===1?'':'s'}</b> · ${por.map(([k,c])=>`${LOGS[k]} ${c}`).join(' · ')}`:'Nada seleccionado';
+  $('#d-shipn').textContent=n; $('#d-ship').disabled=!n||ENVIANDO.size>0; $('#d-none').hidden=!n;
+}
+
+/* ── shipping en lote ── */
+function confirmarShipping(){
+  const items=itemsDespacho().filter(i=>D.sel.has(i.key)&&!i.desp);
+  if(!items.length) return;
+  if(!conectado()){modal('Falta conectar la app','Para hacer el shipping la app tiene que estar conectada al Apps Script.','','Ir a Configuración',()=>setTimeout(abrirConfig,50));return}
+  const por=['hugo','rueddo','andreani','hop'].map(k=>[k,items.filter(i=>kOf(i)===k).length]).filter(([,c])=>c);
+  const real=MODO==='real'&&MG_ON;
+  modal(`Hacer shipping de ${items.length} pedido${items.length===1?'':'s'}`,
+    real?'Se crea el envío en Magento y los pedidos pasan a enviados.':MG_ON?'Magento está en MODO PRUEBA: se busca cada pedido pero no se modifica nada.':'Magento no está conectado: los pedidos solo se cuentan como despachados.',
+    `<div class="kpis" style="grid-template-columns:repeat(${por.length},1fr)">${por.map(([k,c])=>kpi('c-'+k,LOGS[k],c)).join('')}</div>
+     ${real?'<div class="warnbox" style="margin:14px 0 0">Esto modifica los pedidos en Magento. Si te equivocás, después hay que corregirlo a mano en cada pedido.</div>':''}`,
+    real?'Sí, hacer shipping':'Despachar',()=>{hacerShipping(items)});
+}
+async function hacerShipping(items){
+  items.forEach(i=>{ENVIANDO.add(i.key);D.sel.delete(i.key)});
+  pintarDespacho();
+  let ok=0, errs=[];
+  for(let i=0;i<items.length;i+=10){
+    const lote=items.slice(i,i+10);
+    const j=await api('despachar',{dispositivo:CFG.equipo||'',items:lote.map(it=>({logistica:it.logistica,venta:it.venta,chofer:it.chofer,tracking:''}))});
+    if(!j.ok){ lote.forEach(it=>{ENVIANDO.delete(it.key);errs.push(`${it.venta}: ${j.error==='red'?'sin conexión':j.error}`)}); pintarDespacho(); continue; }
+    j.items.forEach((r,ix)=>{
+      const it=lote[ix]; ENVIANDO.delete(it.key);
+      if(r.ok&&r.estado==='nuevo'){
+        ESC.push({id:r.id,fecha:hoy(),hora:horaAhora(),logistica:it.logistica,venta:it.venta,tracking:'',chofer:it.chofer,bulto:'1/1',
+          magento:r.magento,detalle:r.mensaje||'',dispositivo:CFG.equipo||'',anulado:''});
+        if(['error','no_encontrado'].includes(r.magento)) errs.push(`${it.venta}: ${r.mensaje||r.magento}`); else ok++;
+      }else if(r.ok&&r.estado==='duplicado'){ ok++; }
+      else if(r.ok&&r.estado==='error'){ errs.push(`${it.venta}: ${r.mensaje||r.magento}`); }
+      else errs.push(`${it.venta}: ${r.error||r.mensaje||'error'}`);
+    });
+    guardarEsc(); pintarDespacho();
+  }
+  await refrescarDespacho(true);
+  if(errs.length) modal(`${ok} despachados · ${errs.length} con problema`,'Estos pedidos no se enviaron en Magento y siguen como pendientes en la lista, para revisarlos y reintentar.',
+    `<div class="lista-etq" style="max-height:260px">${errs.map(e=>`<label>${esc(e)}</label>`).join('')}</div>`,'',null,'Entendido');
+  else toast(`${ok} pedido${ok===1?'':'s'} despachado${ok===1?'':'s'}`+(MODO==='real'&&MG_ON?' · shipping hecho en Magento':MG_ON?' · modo prueba':''));
+}
+
+/* ── actualización ── */
+let ultMg=0;
+async function refrescarDespacho(forzarMg){
   pintarDespacho();
   if(!conectado()) return;
   await sheetLoad();
   const j=await api('scans',{desde:hoy()});
-  if(j.ok){
-    const pend=ESC.filter(x=>x._pend);
-    ESC=[...j.items.map(x=>({...x})),...pend];
-    guardarEsc();
+  if(j.ok){ESC=j.items.map(x=>({...x}));guardarEsc()}
+  if(forzarMg||Date.now()-ultMg>120000){
+    const m=await api('pendientesMagento',{forzar:!!forzarMg});
+    if(m.ok){ultMg=Date.now();MG_PEND=m.items||[];MG_PEND_OK=m.magento!==false;store.set('mgpend',MG_PEND);
+      MG_PEND.forEach(p=>MG_INFO[trkKey(p.venta)]={destinatario:p.destinatario,localidad:p.localidad,cp:p.cp});
+      const ks=Object.keys(MG_INFO); if(ks.length>600) ks.slice(0,ks.length-600).forEach(k=>delete MG_INFO[k]);
+      store.set('mginfo',MG_INFO)}
   }
-  enviarCola(); pintarDespacho();
+  pintarDespacho();
   if(VISTA==='reparto') render();
 }
 function anularEsc(id){
   const e=ESC.find(x=>x.id===id); if(!e) return;
-  modal('Anular escaneo',`${e.venta?'Venta '+e.venta:'Envío '+e.tracking} deja de contar para ${LOGS[e.logistica==='lightdata'?e.chofer:e.logistica]||''}.`,
-    e.magento==='enviado'?'<div class="warnbox" style="margin:0">En Magento el envío ya quedó creado. Si fue un error, hay que borrarlo a mano en el pedido.</div>':'',
-    'Anular',()=>{
-      if(e._pend){ESC=ESC.filter(x=>x!==e)} else {e.anulado='1'; api('anular',{id})}
-      guardarEsc(); pintarDespacho(); toast('Escaneo anulado');
-    });
+  modal('Anular despacho',`Venta ${e.venta} vuelve a quedar pendiente y deja de contar para ${LOGS[e.logistica==='lightdata'?e.chofer:e.logistica]||''}.`,
+    ['enviado','confirmado'].includes(e.magento)?'<div class="warnbox" style="margin:0">En Magento el envío ya quedó hecho. Si fue un error, hay que corregirlo a mano en el pedido.</div>':'',
+    'Anular',()=>{e.anulado='1'; api('anular',{id}); guardarEsc(); pintarDespacho(); toast('Despacho anulado')});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-anular]');if(b)anularEsc(b.dataset.anular)});
-$('#btn-refresh').onclick=()=>{refrescarDespacho();toast('Actualizado')};
-$('#manual').onsubmit=e=>{e.preventDefault();const v=$('#man-in').value.trim();$('#man-in').value='';if(v)procesarCodigo(v,false)};
 
-/* ── CÁMARA ──────────────────────────────────────────────────
-   Usa el lector nativo del navegador (Chrome en Android) y, si no
-   existe (iPhone/Safari), jsQR. Las tres etiquetas tienen QR.
-   ─────────────────────────────────────────────────────────── */
-let camOn=false, stream=null, detector=null, loopT=null, cvs=null;
-function cargarJsQR(){
-  return new Promise((ok,err)=>{if(window.jsQR)return ok();const s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=ok;s.onerror=()=>err(new Error('No cargó el lector QR'));document.head.appendChild(s)});
-}
-/* ── PERMISO DE CÁMARA ──────────────────────────────────────
-   El navegador solo muestra el cartel «¿Permitir cámara?» si:
-   la página está en https, se abre en un navegador de verdad
-   (no dentro de WhatsApp/Instagram), no está metida en otra
-   página, y el permiso no fue bloqueado antes. Si algo de eso
-   falla, el cartel nunca aparece: acá se detecta y se explica.
-   ─────────────────────────────────────────────────────────── */
-const UA=navigator.userAgent;
-const esIOS=/iPhone|iPad|iPod/.test(UA), esAndroid=/Android/.test(UA);
-function problemaCamara(){
-  if(!window.isSecureContext) return {t:'La página no está en https',
-    h:`La cámara solo funciona si la app se abre desde una dirección <b>https://</b> (por ejemplo GitHub Pages).<br>Ahora está abierta como <b class="mono">${esc(location.protocol==='file:'?'archivo del celular/PC':location.protocol+'//'+location.host)}</b>, y así el navegador ni siquiera pregunta.`};
-  if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(UA)) return {t:'Estás dentro de otra app',
-    h:`La abriste desde WhatsApp, Instagram u otra app, y esos navegadores internos no piden la cámara.<br>Tocá los <b>tres puntos ⋮</b> y elegí <b>«Abrir en Chrome»</b>${esIOS?' (o «Abrir en Safari»)':''}.`};
-  try{ if(window.self!==window.top) return {t:'La app está dentro de otra página',
-    h:'Así el navegador bloquea la cámara. Abrila directamente en una pestaña con su dirección de GitHub Pages.'} }catch(e){}
-  if(!navigator.mediaDevices?.getUserMedia) return {t:'Este navegador no permite la cámara',
-    h:'Usá Chrome en Android o Safari en iPhone, actualizados.'};
-  return null;
-}
-function ayudaBloqueada(){
-  return esIOS?`<ol style="margin:6px 0 0;padding-left:18px;line-height:1.7">
-      <li>En Safari, tocá <b>aA</b> a la izquierda de la dirección.</li><li><b>Configuración del sitio web → Cámara → Permitir</b>.</li>
-      <li>Si no aparece: <b>Ajustes del iPhone → Safari → Cámara → Preguntar</b>.</li><li>Recargá la página.</li></ol>`
-    :esAndroid?`<ol style="margin:6px 0 0;padding-left:18px;line-height:1.7">
-      <li>En Chrome, tocá el ícono <b>a la izquierda de la dirección</b> (candado o ajustes).</li><li><b>Permisos → Cámara → Permitir</b>.</li>
-      <li>Si sigue sin andar: <b>Ajustes del celular → Apps → Chrome → Permisos → Cámara → Permitir</b>.</li><li>Recargá la página.</li></ol>`
-    :`<ol style="margin:6px 0 0;padding-left:18px;line-height:1.7"><li>Hacé clic en el <b>candado</b> a la izquierda de la dirección.</li>
-      <li><b>Cámara → Permitir</b>.</li><li>Recargá la página.</li></ol>`;
-}
-async function estadoPermiso(){
-  try{ const r=await navigator.permissions.query({name:'camera'}); return r.state; }catch(e){ return 'desconocido'; }
-}
-async function diagnosticarCamara(){
-  const d=$('#cam-diag'); if(!d) return;
-  const p=problemaCamara();
-  if(p){ d.innerHTML='⚠ '+esc(p.t); return }
-  const st=await estadoPermiso();
-  d.innerHTML=st==='denied'?'⚠ El permiso de cámara está bloqueado para esta página':st==='granted'?'':'Al tocar el botón, el navegador te va a preguntar si permitís la cámara: tocá <b>Permitir</b>.';
-}
-async function camStart(){
-  const p=problemaCamara();
-  if(p){ modal(p.t,'Por eso el navegador no muestra el cartel de permiso.',`<div class="prev" style="margin:0;line-height:1.6">${p.h}</div>`,'',null,'Entendido'); return }
-  if(await estadoPermiso()==='denied'){
-    modal('La cámara está bloqueada','Antes se tocó «Bloquear» y el navegador no vuelve a preguntar solo. Habilitala así:',
-      `<div class="prev" style="margin:0">${ayudaBloqueada()}</div>`,'Ya lo habilité, probar',()=>{setTimeout(camStart,50)},'Cerrar');
-    return;
-  }
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-  }catch(err){
-    if(err.name==='NotAllowedError'||err.name==='SecurityError'){
-      modal('No se dio permiso a la cámara','Para escanear con el celular hace falta permitirla. Habilitala así:',
-        `<div class="prev" style="margin:0">${ayudaBloqueada()}</div>`,'Probar de nuevo',()=>{setTimeout(camStart,50)},'Cerrar');
-    }else if(err.name==='NotFoundError'||err.name==='OverconstrainedError'){
-      toast('No encontré ninguna cámara en este equipo. Usá el lector o escribí el número.',6000);
-    }else if(err.name==='NotReadableError'){
-      toast('La cámara la está usando otra app. Cerrala y probá de nuevo.',6000);
-    }else toast('No pude abrir la cámara: '+err.message,6000);
-    diagnosticarCamara(); return;
-  }
-  $('#cam-diag').innerHTML='';
-  const v=$('#vid'); v.srcObject=stream; await v.play().catch(()=>{});
-  detector=null;
-  if('BarcodeDetector' in window){
-    try{const f=await BarcodeDetector.getSupportedFormats();const use=['qr_code','code_128'].filter(x=>f.includes(x));
-      if(use.includes('qr_code')) detector=new BarcodeDetector({formats:use});}catch(e){}
-  }
-  if(!detector){try{await cargarJsQR()}catch(e){toast(e.message);camStop();return}}
-  camOn=true; $('#cam-off').hidden=true; $('#cam-ctl').hidden=false; $('#frame').hidden=false; $('#laser').hidden=false;
-  const tr=stream.getVideoTracks()[0], cap=tr.getCapabilities?tr.getCapabilities():{};
-  $('#cam-torch').hidden=!cap.torch;
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-  leer1();
-}
-async function leer1(){
-  if(!camOn) return;
-  const v=$('#vid');
-  try{
-    if(v.readyState>=2){
-      if(detector){
-        const r=await detector.detect(v);
-        if(r.length) procesarCodigo(r.sort((a,b)=>(b.format==='qr_code')-(a.format==='qr_code'))[0].rawValue,true);
-      }else{
-        cvs=cvs||document.createElement('canvas');
-        const w=Math.min(720,v.videoWidth), h=Math.round(v.videoHeight*w/v.videoWidth);
-        cvs.width=w;cvs.height=h;const cx=cvs.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
-        const q=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
-        if(q&&q.data) procesarCodigo(q.data,true);
-      }
-    }
-  }catch(e){}
-  loopT=setTimeout(leer1,110);
-}
-function camStop(){
-  camOn=false; clearTimeout(loopT);
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-  $('#cam-off').hidden=false; $('#cam-ctl').hidden=true; $('#frame').hidden=true; $('#laser').hidden=true;
-}
-let torch=false;
-$('#cam-torch').onclick=async()=>{try{torch=!torch;await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch}]})}catch(e){toast('No se pudo prender la linterna')}};
-$('#cam-start').onclick=camStart; $('#cam-stop').onclick=camStop;
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&camOn)camStop()});
+/* ── eventos ── */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-anular]'); if(b){anularEsc(b.dataset.anular);return}
+  if(VISTA!=='despacho') return;
+  const c=e.target.closest('[data-dl]'); if(c){D.log=c.dataset.dl;pintarDespacho();return}
+  const tr=e.target.closest('.dsp tbody tr');
+  if(tr&&!e.target.closest('input,button')){const k=tr.dataset.dk, cb=tr.querySelector('[data-dsel]');
+    if(cb){D.sel.has(k)?D.sel.delete(k):D.sel.add(k);pintarDespacho()}}
+});
+document.addEventListener('change',e=>{
+  if(VISTA!=='despacho') return;
+  if(e.target.dataset.dsel!==undefined){const k=e.target.dataset.dsel;e.target.checked?D.sel.add(k):D.sel.delete(k);pintarDespacho();return}
+  if(e.target.id==='d-chkall'){const v=visiblesDespacho(itemsDespacho()).filter(i=>!i.desp&&!ENVIANDO.has(i.key));
+    v.forEach(i=>e.target.checked?D.sel.add(i.key):D.sel.delete(i.key));pintarDespacho()}
+});
+$('#d-q').addEventListener('input',e=>{D.q=e.target.value;pintarDespacho()});
+$('#d-ver').onchange=e=>{D.ver=e.target.value;pintarDespacho()};
+$('#d-ant').onclick=e=>{D.ant=!D.ant;e.currentTarget.setAttribute('aria-pressed',D.ant);pintarDespacho()};
+$('#d-all').onclick=()=>{visiblesDespacho(itemsDespacho()).filter(i=>!i.desp&&!ENVIANDO.has(i.key)).forEach(i=>D.sel.add(i.key));pintarDespacho()};
+$('#d-none').onclick=()=>{D.sel.clear();pintarDespacho()};
+$('#d-ship').onclick=confirmarShipping;
+$('#btn-refresh').onclick=()=>{refrescarDespacho(true).then(()=>toast('Actualizado'))};
 
 /* ═════════════════════════════════════════════════════════════
    CIERRE DEL DÍA
@@ -1635,20 +1485,21 @@ async function renderHoy(recargar){
     kpi('c-total','Total despachado',c.total),
     kpi(errs?'c-andreani':'c-stop','Con error en Magento',errs,errs?'<div class="d">Revisalos abajo</div>':''),
   ].join('');
-  const escV=new Set(HOY_LISTA.filter(e=>String(e.anulado)!=='1'&&e.venta).map(e=>trkKey(e.venta)));
-  ESC.forEach(e=>{if(String(e.anulado)!=='1'&&e.venta)escV.add(trkKey(e.venta))});
-  const falta=Object.entries(asg).filter(([k,v])=>(v.asignacion==='hugo'||v.asignacion==='rueddo')&&!escV.has(k))
-    .sort((a,b)=>a[1].asignacion.localeCompare(b[1].asignacion)||a[0].localeCompare(b[0]));
+  const hechas=new Set(HOY_LISTA.filter(e=>String(e.anulado)!=='1'&&e.venta).map(e=>trkKey(e.venta)));
+  vivos().forEach(e=>{if(e.venta)hechas.add(trkKey(e.venta))});
+  let falta=Object.entries(asg).filter(([k,v])=>(v.asignacion==='hugo'||v.asignacion==='rueddo')&&!hechas.has(k)).map(([k,v])=>[k,{...v}]);
+  if(f===hoy()) MG_PEND.forEach(p=>{const k=trkKey(p.venta);if(!hechas.has(k))falta.push([k,{asignacion:p.logistica,destinatario:p.destinatario,cp:p.cp,localidad:p.localidad}])});
+  falta.sort((a,b)=>a[1].asignacion.localeCompare(b[1].asignacion)||a[0].localeCompare(b[0]));
   $('#hoy-falta').innerHTML=falta.length?falta.map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td><span class="lg lg-${v.asignacion}">${LOGS[v.asignacion]}</span></td>
     <td>${esc(v.destinatario||'')}</td><td class="mono">${esc(v.cp||'')}</td><td>${esc(v.localidad||'')}</td></tr>`).join('')
-    :`<tr><td colspan="5" class="empty" style="padding:24px">${Object.keys(asg).length?'Todo lo asignado ya se escaneó 👌':'No hay reparto cargado para esta fecha'}</td></tr>`;
+    :`<tr><td colspan="5" class="empty" style="padding:24px">${Object.keys(asg).length?'Todo lo pendiente ya se despachó 👌':'No hay reparto cargado para esta fecha'}</td></tr>`;
   const l=[...HOY_LISTA].sort((a,b)=>b.hora.localeCompare(a.hora));
   $('#hoy-lista').innerHTML=l.length?l.map(e=>{const k=e.logistica==='lightdata'?(e.chofer||'none'):e.logistica,an=String(e.anulado)==='1';
     return `<tr style="${an?'opacity:.45;text-decoration:line-through':''}"><td class="mono">${esc(e.hora)}</td><td><span class="lg lg-${k}">${esc(LOGS[k]||k)}</span></td>
-      <td class="mono">${esc(e.venta)}</td><td class="mono sub">${esc(e.tracking)}</td><td class="mono sub">${esc(e.bulto||'')}</td><td>${mgTag(e)}</td>
+      <td class="mono">${esc(e.venta)}</td><td class="mono sub">${esc(e.tracking)}</td><td>${mgTag(e)}</td>
       <td class="sub" style="max-width:280px">${esc(e.detalle||'')}</td><td class="sub">${esc(e.dispositivo||'')}</td>
       <td>${an||f!==hoy()?'':`<button class="btn-mini" data-anular="${esc(e.id)}">Anular</button>`}</td></tr>`}).join('')
-    :`<tr><td colspan="9" class="empty" style="padding:24px">Sin escaneos en esta fecha</td></tr>`;
+    :`<tr><td colspan="8" class="empty" style="padding:24px">Sin despachos en esta fecha</td></tr>`;
   renderHoy.falta=falta;
 }
 $('#hoy-fecha').onchange=()=>renderHoy(true);
@@ -1656,10 +1507,10 @@ $('#hoy-xls').onclick=()=>{
   if(typeof XLSX==='undefined'){toast('No cargó la librería de Excel');return}
   const f=isoAdd($('#hoy-fecha').value), c=conteo(HOY_LISTA), wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Logística','Pedidos despachados'],['Hugo',c.hugo],['Rueddo',c.rueddo],['Andreani',c.andreani],['HOP',c.hop],['Total',c.total]]),'Resumen');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Hora','Logística','Venta','Tracking','Bulto','Magento','Detalle','Equipo','Anulado'],
-    ...HOY_LISTA.map(e=>[e.hora,LOGS[e.logistica==='lightdata'?e.chofer:e.logistica]||e.logistica,e.venta,e.tracking,e.bulto,(MG_TXT[e.magento]||[,e.magento])[1],e.detalle,e.dispositivo,String(e.anulado)==='1'?'sí':''])]),'Escaneos');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Venta','Chofer','Destinatario','CP','Localidad'],
-    ...(renderHoy.falta||[]).map(([k,v])=>[k,LOGS[v.asignacion],v.destinatario,v.cp,v.localidad])]),'Sin escanear');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Hora','Logística','Venta','Tracking','Magento','Detalle','Equipo','Anulado'],
+    ...HOY_LISTA.map(e=>[e.hora,LOGS[e.logistica==='lightdata'?e.chofer:e.logistica]||e.logistica,e.venta,e.tracking,(MG_TXT[e.magento]||[,e.magento])[1],e.detalle,e.dispositivo,String(e.anulado)==='1'?'sí':''])]),'Despachos');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Venta','Logística','Destinatario','CP','Localidad'],
+    ...(renderHoy.falta||[]).map(([k,v])=>[k,LOGS[v.asignacion],v.destinatario,v.cp,v.localidad])]),'Sin despachar');
   XLSX.writeFile(wb,`DESPACHO_${f}.xlsx`);
 };
 /* ═════════════════════════════════════════════════════════════
@@ -1671,7 +1522,7 @@ let MES={totales:{},porDia:{}};
 async function cargarMes(){
   const iso=$('#inf-mes').value; const [a,m]=iso.split('-');
   if(!conectado()){
-    $('#inf-kpis').innerHTML=`<div class="kpi c-stop"><div class="k">Sin conexión</div><div class="d">Conectá el Sheet en Configuración para ver los escaneos del mes.</div></div>`;
+    $('#inf-kpis').innerHTML=`<div class="kpi c-stop"><div class="k">Sin conexión</div><div class="d">Conectá el Sheet en Configuración para ver los despachos del mes.</div></div>`;
     $('#inf-dias').innerHTML='';return;
   }
   const j=await api('mes',{mes:`${m}-${a}`});
@@ -1684,7 +1535,7 @@ async function cargarMes(){
   $('#inf-dias').innerHTML=dias.length?`<thead><tr><th>Día</th>${cols.map(c=>`<th class="num">${LOGS[c]}</th>`).join('')}<th class="num">Total</th></tr></thead>
     <tbody>${dias.map(d=>{const r=MES.porDia[d];return `<tr><td class="mono">${d}</td>${cols.map(c=>`<td class="num">${r[c]||0}</td>`).join('')}<td class="num"><b>${cols.reduce((s,c)=>s+(r[c]||0),0)}</b></td></tr>`}).join('')}</tbody>
     <tfoot><tr><td>Total</td>${cols.map(c=>`<td class="num">${t[c]||0}</td>`).join('')}<td class="num">${tot}</td></tr></tfoot>`
-    :`<tbody><tr><td class="empty">Sin escaneos en este mes</td></tr></tbody>`;
+    :`<tbody><tr><td class="empty">Sin despachos en este mes</td></tr></tbody>`;
   if(AN.state) renderComparacion();
 }
 $('#inf-mes').onchange=cargarMes;
@@ -1856,9 +1707,9 @@ function anReprocess(){
 function renderComparacion(){
   const t=AN.state.agg.totals, e=MES.totales||{};
   const fil=[['HUGO','hugo'],['RUEDDO','rueddo'],['ANDREANI','andreani'],['HOP','hop'],['COLECTA',null]];
-  $('#an-cmp').innerHTML=`<thead><tr><th>Logística</th><th class="num">Escaneado (${esc($('#inf-mes').value)})</th><th class="num">Cruce Presea + Magento</th><th class="num">Diferencia</th></tr></thead>
+  $('#an-cmp').innerHTML=`<thead><tr><th>Logística</th><th class="num">Despachado (${esc($('#inf-mes').value)})</th><th class="num">Cruce Presea + Magento</th><th class="num">Diferencia</th></tr></thead>
     <tbody>${fil.map(([A,k])=>{const es=k?(e[k]||0):null,d=es==null?null:t[A]-es;
-      return `<tr><td><span class="lg lg-${k||'stop'}">${A}</span></td><td class="num">${es==null?'<span class="sub">no se escanea</span>':es}</td><td class="num">${t[A]}</td>
+      return `<tr><td><span class="lg lg-${k||'stop'}">${A}</span></td><td class="num">${es==null?'<span class="sub">no aplica</span>':es}</td><td class="num">${t[A]}</td>
       <td class="num ${d>0?'dif-pos':d<0?'dif-neg':''}">${d==null?'—':(d>0?'+':'')+d}</td></tr>`}).join('')}</tbody>`;
 }
 function anTabla(id,labels,rowsHtml){const t=$(id);t.querySelector('thead').innerHTML='<tr>'+labels.map(l=>`<th>${l}</th>`).join('')+'</tr>';t.querySelector('tbody').innerHTML=rowsHtml}
@@ -1962,9 +1813,9 @@ $('#an-dl').onclick=()=>{
   }
   // Escaneado vs cruce
   const e=MES.totales||{};
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Logística','Escaneado en depósito','Cruce Presea + Magento','Diferencia'],
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Logística','Despachado desde la app','Cruce Presea + Magento','Diferencia'],
     ...[['HUGO','hugo'],['RUEDDO','rueddo'],['ANDREANI','andreani'],['HOP','hop']].map(([A,k])=>[A,e[k]||0,S2.agg.totals[A],S2.agg.totals[A]-(e[k]||0)]),
-    ['COLECTA','',S2.agg.totals.COLECTA,'']]),'Escaneado vs Cruce');
+    ['COLECTA','',S2.agg.totals.COLECTA,'']]),'Despachado vs Cruce');
   XLSX.writeFile(wb,`Informe_${$('#inf-mes').value}.xlsx`);
 };
 
@@ -1978,12 +1829,10 @@ $('#an-dl').onclick=()=>{
   pintarEstado(); render(); pintarDespacho();
   const celu=matchMedia('(max-width:900px)').matches;
   ir(store.get('vista',celu?'despacho':'reparto'));
-  if(conectado()) ping().then(j=>{if(j.ok)refrescarDespacho()});
+  if(conectado()) ping().then(j=>{if(j.ok)refrescarDespacho(false)});
   autoCargar(); setInterval(autoCargar,10*60*1000);
   // otros equipos escaneando: se actualiza solo cada 20 s
-  setInterval(()=>{if(!document.hidden&&(VISTA==='despacho'||VISTA==='hoy'))refrescarDespacho()},20000);
-  setInterval(()=>{if(ESC.some(e=>e._pend))enviarCola()},10000);
-  window.addEventListener('online',enviarCola);
+  setInterval(()=>{if(!document.hidden&&(VISTA==='despacho'||VISTA==='hoy'))refrescarDespacho(false)},20000);
 })();
 </script>
 </body></html>
