@@ -422,7 +422,6 @@ kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border
         <div class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
           <input id="d-q" placeholder="Buscar venta, nombre o localidad" autocomplete="off"></div>
         <select class="sel" id="d-ver"><option value="pend">Pendientes</option><option value="desp">Despachados hoy</option><option value="todos">Todos</option></select>
-        <button class="chip" id="d-ant" aria-pressed="false">Incluir días anteriores</button>
       </div>
       <div class="warnbox" id="d-nota" hidden></div>
       <div class="card" id="d-stage"></div>
@@ -734,7 +733,7 @@ function abrirConfig(){
       store.set('cfg',CFG);
       $('#c-test').textContent='Probando…';
       ping().then(j=>{
-        if(j.ok){toast(`Conectado. Magento: ${j.magento?(j.modo==='real'?'modo REAL':'modo prueba'):'sin configurar'}`);sheetLoad().then(()=>{render();refrescarDespacho()})}
+        if(j.ok){toast(`Conectado. Magento: ${j.magento?(j.modo==='real'?'modo REAL':'modo prueba'):'sin configurar'}`);sheetLoad().then(()=>{render();refrescarDespacho(true);autoCargar(true)})}
         else toast(j.error==='clave'?'Clave incorrecta':j.error==='sin_config'?'Falta la URL o la clave':'No pude conectar: revisá la URL');
       });
     });
@@ -745,7 +744,9 @@ $('#btn-cfg').onclick=abrirConfig; $('#banner-b').onclick=abrirConfig;
    ═════════════════════════════════════════════════════════════ */
 const S={rows:[],hdr:[],idx:{},filter:'todos',zona:'',q:'',obs:false,sel:new Set(),act:null,file:'',fecha:''};
 
-function construir(matrix){
+function construir(matrix,opts={}){
+  const antes=new Set(S.rows.map(r=>trkKey(r.t)));
+  const selAntes=new Set([...S.sel].map(i=>S.rows[i]&&S.rows[i].t).filter(Boolean)), actAntes=S.act!=null&&S.rows[S.act]?S.rows[S.act].t:null;
   const idx=mapear(matrix[0]);
   if(idx.t<0){toast('No encontré la columna de tracking. ¿Es el archivo de LightData?');return}
   const mem=store.get('asig',{}), proc=store.get('proc',{}), imp=store.get('imp',{});
@@ -778,15 +779,26 @@ function construir(matrix){
       if(sh.asignacion&&sh.asignacion!=='retiro'&&!Object.prototype.hasOwnProperty.call(mem,r.t)) r.k=sh.asignacion;
     }
   });
-  S.sel=new Set(S.rows.filter(r=>r.z!=='RETIRO'&&(r.k==='hugo'||r.k==='rueddo')&&!r.proc).map(r=>r.i));
-  S.act=null;
+  if(opts.auto&&antes.size){
+    // carga automática: se conserva lo que el usuario tenía seleccionado; los pedidos nuevos entran seleccionados
+    S.sel=new Set(S.rows.filter(r=>selAntes.has(r.t)||(!antes.has(trkKey(r.t))&&r.z!=='RETIRO'&&(r.k==='hugo'||r.k==='rueddo')&&!r.proc)).map(r=>r.i));
+    const a=S.rows.find(r=>r.t===actAntes); S.act=a?a.i:null;
+  }else{
+    S.sel=new Set(S.rows.filter(r=>r.z!=='RETIRO'&&(r.k==='hugo'||r.k==='rueddo')&&!r.proc).map(r=>r.i));
+    S.act=null;
+  }
   llenarZonas();
   guardarLocal();
   // Sube el reparto al Sheet para que los celulares sepan con quién va cada pedido.
   // No pisa asignaciones que otra PC ya cambió a mano (el backend solo completa las vacías).
-  if(conectado()) api('reparto',{items:S.rows.map(itemSheet)}).then(j=>{if(j.ok)sheetLoad().then(()=>renderDespachoKpis())});
-  render();
+  if(conectado()) api('reparto',{items:S.rows.map(itemSheet)}).then(j=>{if(j.ok)sheetLoad().then(()=>pintarDespacho())});
+  render(); if(VISTA==='despacho') pintarDespacho();
   const c=counts(), sin=S.rows.filter(r=>!r.k&&r.z!=='RETIRO').length;
+  if(opts.auto&&antes.size){
+    const nuevos=S.rows.filter(r=>!antes.has(trkKey(r.t))).length, salieron=[...antes].filter(k=>!S.rows.some(r=>trkKey(r.t)===k)).length;
+    if(nuevos||salieron) toast(`Archivo de LightData actualizado: ${nuevos} pedido${nuevos===1?'':'s'} nuevo${nuevos===1?'':'s'}`+(salieron?` · ${salieron} ya con shipping`:''),5000);
+    return;
+  }
   toast(`${S.rows.length} envíos repartidos: ${c.hugo} a Hugo, ${c.rueddo} a Rueddo, ${c.retiro} a retirar`
     +(sin?` · ${sin} sin CP válido, revisalos`:'')
     +(SHEET_OK?' · sincronizado':conectado()?' · Sheet sin conexión, queda en este equipo':''),5000);
@@ -815,7 +827,7 @@ function guardar(filas){
 
 /* ── LECTURA DE ARCHIVO ── */
 function leer(file){
-  S.file=file.name;
+  S.file=file.name; S.auto=false;
   const ext=file.name.split('.').pop().toLowerCase();
   const rd=new FileReader();
   rd.onload=async e=>{
@@ -832,20 +844,41 @@ function leer(file){
 }
 /* Si la app está publicada en el mismo repo que el GitHub Action,
    levanta sola data/envioslightdata.csv. Si no existe, no pasa nada. */
-const AUTO_CSV=false;   // carga automática del CSV: pendiente para el final del proyecto (por ahora, manual)
-async function autoCargar(){
-  if(!AUTO_CSV) return;
+/* ── CARGA AUTOMÁTICA ─────────────────────────────────────────
+   Un GitHub Action baja envioslightdata.csv del servidor (el de FileZilla)
+   cada 10 minutos y se lo manda al Apps Script. Acá se consulta cada 2 minutos:
+   si el archivo cambió, se reparte solo, conservando todo lo marcado.
+   ─────────────────────────────────────────────────────────── */
+const AUTO={firma:'',actualizado:'',ok:false};
+function decodificar(b64){
+  const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(e){return new TextDecoder('windows-1252').decode(bytes)}
+}
+let cargandoAuto=false;
+async function autoCargar(forzar){
+  if(!conectado()||cargandoAuto) return;
+  cargandoAuto=true;
   try{
-    // en la raíz del repo (data/…) o dentro de una carpeta como /despacho/ (../data/…)
-    let r=await fetch('data/envioslightdata.csv?'+Date.now(),{cache:'no-store'});
-    if(!r.ok) r=await fetch('../data/envioslightdata.csv?'+Date.now(),{cache:'no-store'});
-    if(!r.ok) return;
-    const txt=await r.text(); if(txt.length<20) return;
-    const firma=txt.length+':'+txt.slice(-80);
-    if(firma===autoCargar.ult) return; autoCargar.ult=firma;
-    if(conectado()) await sheetLoad();
-    S.file='envioslightdata.csv (automático)'; construir(parseCSV(txt));
-  }catch(e){}
+    const j=await api('csv',{nombre:'envioslightdata.csv',firma:(!forzar&&S.rows.length&&S.auto)?AUTO.firma:''});
+    if(!j.ok||!j.existe){renderHead();return}
+    AUTO.ok=true; AUTO.actualizado=j.actualizado||'';
+    if(j.igual){renderHead();return}
+    const txt=decodificar(j.b64||''); if(txt.length<20){renderHead();return}
+    AUTO.firma=j.firma;
+    await sheetLoad();
+    S.file='envioslightdata.csv'; S.auto=true;
+    construir(parseCSV(txt),{auto:true});
+  }catch(e){console.warn('auto',e)}
+  finally{cargandoAuto=false}
+}
+function textoAuto(){
+  if(!AUTO.ok) return '';
+  const m=String(AUTO.actualizado).match(/(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/);
+  if(!m) return '';
+  const t=new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]), min=Math.round((Date.now()-t)/60000);
+  const cuando=min<1?'recién':min<60?`hace ${min} min`:`a las ${m[4]}:${m[5]}`+(m[1]+'-'+m[2]+'-'+m[3]!==hoy()?` del ${m[1]}/${m[2]}`:'');
+  return min>40?`<span style="color:var(--warn);font-weight:600">⚠ El servidor no manda el archivo desde ${m[4]}:${m[5]}</span>`
+               :`<span style="color:var(--ok);font-weight:600">● Automático</span> · último archivo del servidor ${cuando}`;
 }
 
 /* ── RENDER ── */
@@ -878,9 +911,9 @@ function kpi(cls,k,v,extra=''){return `<div class="kpi ${cls}"><div class="k">${
 function renderHead(){
   const c=counts(), tot=S.rows.length;
   $('#nb-reparto').textContent=tot;
-  $('#railfile').innerHTML=S.file
-    ?`Archivo <b class="mono">${esc(S.file)}</b>${S.fecha?` · ventas del <b class="mono">${esc(S.fecha)}</b>`:''}`
-    :'Sin archivo cargado';
+  $('#railfile').innerHTML=(S.auto&&AUTO.ok)?textoAuto()
+    :S.file?`Archivo <b class="mono">${esc(S.file)}</b> (cargado a mano)${S.fecha?` · ventas del <b class="mono">${esc(S.fecha)}</b>`:''}`+(AUTO.ok?' · '+textoAuto():'')
+    :(AUTO.ok?textoAuto():'Sin archivo cargado');
   const escH=S.rows.filter(r=>r.k==='hugo'&&r.z!=='RETIRO'&&escDeVenta(r.t)).length;
   const escR=S.rows.filter(r=>r.k==='rueddo'&&r.z!=='RETIRO'&&escDeVenta(r.t)).length;
   const bar=(a,b)=>`<div class="bar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div><div class="d">${a} de ${b} despachados</div>`;
@@ -1291,9 +1324,11 @@ function itemsDespacho(){
   const m=new Map();
   const add=it=>{it.key=(it.logistica==='lightdata'?'LD':it.logistica)+':'+it.venta; if(!m.has(it.key)) m.set(it.key,it)};
   // LightData: reparto de hoy (y de días anteriores si se pide)
+  // Con el archivo de LightData cargado (automático o a mano), los pendientes son exactamente los del archivo:
+  // trae todo lo que todavía no tiene shipping. Sin archivo, se usa el reparto de hoy guardado en el Sheet.
   const vistos={};
-  Object.entries(SHEET_ESTADO).forEach(([k,v])=>{if(v.jornada===hoy()||D.ant)vistos[k]=v});
-  S.rows.forEach(r=>{vistos[trkKey(r.t)]={asignacion:r.z==='RETIRO'?'retiro':(r.k||''),destinatario:r.d,cp:r.cp,localidad:r.loc,jornada:hoy()}});
+  if(S.rows.length) S.rows.forEach(r=>{const k=trkKey(r.t);vistos[k]={asignacion:r.z==='RETIRO'?'retiro':(r.k||''),destinatario:r.d,cp:r.cp,localidad:r.loc,jornada:(SHEET_ESTADO[k]||{}).jornada||hoy()}});
+  else Object.entries(SHEET_ESTADO).forEach(([k,v])=>{if(v.jornada===hoy())vistos[k]=v});
   Object.entries(vistos).forEach(([k,v])=>{
     if(v.asignacion==='hugo'||v.asignacion==='rueddo')
       add({logistica:'lightdata',chofer:v.asignacion,venta:k,destinatario:v.destinatario||'',localidad:v.localidad||'',cp:v.cp||'',jornada:v.jornada||''});
@@ -1458,7 +1493,6 @@ document.addEventListener('change',e=>{
 });
 $('#d-q').addEventListener('input',e=>{D.q=e.target.value;pintarDespacho()});
 $('#d-ver').onchange=e=>{D.ver=e.target.value;pintarDespacho()};
-$('#d-ant').onclick=e=>{D.ant=!D.ant;e.currentTarget.setAttribute('aria-pressed',D.ant);pintarDespacho()};
 $('#d-all').onclick=()=>{visiblesDespacho(itemsDespacho()).filter(i=>!i.desp&&!ENVIANDO.has(i.key)).forEach(i=>D.sel.add(i.key));pintarDespacho()};
 $('#d-none').onclick=()=>{D.sel.clear();pintarDespacho()};
 $('#d-ship').onclick=confirmarShipping;
@@ -1830,7 +1864,10 @@ $('#an-dl').onclick=()=>{
   const celu=matchMedia('(max-width:900px)').matches;
   ir(store.get('vista',celu?'despacho':'reparto'));
   if(conectado()) ping().then(j=>{if(j.ok)refrescarDespacho(false)});
-  autoCargar(); setInterval(autoCargar,10*60*1000);
+  // carga automática del CSV del servidor: al abrir y cada 2 minutos
+  if(conectado()) autoCargar(true);
+  setInterval(()=>{if(!document.hidden)autoCargar(false)},2*60*1000);
+  setInterval(()=>{if(VISTA==='reparto'&&S.auto)renderHead()},60*1000);
   // otros equipos escaneando: se actualiza solo cada 20 s
   setInterval(()=>{if(!document.hidden&&(VISTA==='despacho'||VISTA==='hoy'))refrescarDespacho(false)},20000);
 })();
